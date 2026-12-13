@@ -21,7 +21,9 @@ function countHeld(items: readonly Equipment[], userId: string): number {
 
 /** คืนเฉพาะอุปกรณ์ที่ status เป็น "available" */
 export function listAvailable(items: readonly Equipment[]): Equipment[] {
-  return todo("CP2 listAvailable", items);
+  return items.filter((item) => {
+    return item.status === "available";
+  });
 }
 
 /**
@@ -31,18 +33,45 @@ export function listAvailable(items: readonly Equipment[]): Equipment[] {
  * 3. userId ถือไว้ไม่ถึง MAX_BORROW ชิ้น (ใช้ countHeld)
  * ไม่ผ่านข้อไหนให้ return false (ไม่ต้อง throw)
  */
-export function canBorrow(items: readonly Equipment[], id: number, userId: string): boolean {
-  return todo("CP2 canBorrow", items, id, userId, countHeld);
+export function canBorrow(
+  items: readonly Equipment[],
+   id: number,
+    userId: string): 
+    boolean {
+  const item = items.find((item) => item.id === id);
+  if (!item){
+    return false
+  }
+  if (item.status !=="available") {
+    return false
+  }
+  const hole = countHeld(items,userId)
+  if ( hole >= MAX_BORROW) {
+    return false
+  }
+  return true;
 }
-
+  
 // ---------- CP3 ----------
 
 /**
  * คืน array ใหม่ที่ชิ้น id นี้เป็น "borrowed" และ borrowedBy = userId
  * ถ้า canBorrow เป็น false ให้ throw
  */
-export function borrowItem(items: readonly Equipment[], id: number, userId: string): Equipment[] {
-  return todo("CP3 borrowItem", items, id, userId);
+export function borrowItem(
+  items: readonly Equipment[],
+  id: number,
+    userId: string):
+     Equipment[] {
+    if (!canBorrow(items,id,userId)){
+      throw new Error("ไม่เป็นไปตามเงื่อนไข")
+    }
+    return items.map((item) =>
+      item.id === id
+    ? {...item,status:"borrowed",
+        borrowedBy:userId}
+        :item)
+  
 }
 
 /**
