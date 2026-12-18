@@ -1,5 +1,5 @@
 
-// หน้าจอ: DOM และ event (CP5–CP6)
+ // หน้าจอ: DOM และ event (CP5–CP6)
 import type { Equipment } from "../types";
 
 import { loadItems, saveItems } from "../data/store";
@@ -140,16 +140,14 @@ list.addEventListener("click", (event) => {
   try {
     if (action === "borrow") {
       items = borrowItem(items, id, USER_ID);
+
     } else if (action === "return") {
-      const item = items.find((item) => item.id === id);
-
-      if (item === undefined || item.borrowedBy !== USER_ID) {
-        throw new Error("คุณไม่สามารถคืนอุปกรณ์ชิ้นนี้ได้");
-      }
-
+      // คืนได้แม้เป็นอุปกรณ์ที่อาจารย์ยืม
       items = returnItem(items, id);
+
     } else if (action === "remove") {
       items = removeItem(items, id);
+
     } else {
       return;
     }
@@ -157,7 +155,9 @@ list.addEventListener("click", (event) => {
     saveItems(items);
     render(items);
 
-    showMessage("ดำเนินการเรียบร้อย", "info");
+    // ล้างข้อความเมื่อดำเนินการสำเร็จ
+    showMessage("");
+
   } catch (err) {
     showMessage(
       err instanceof Error ? err.message : "เกิดข้อผิดพลาด"
