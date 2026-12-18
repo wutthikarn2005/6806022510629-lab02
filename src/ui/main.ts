@@ -66,7 +66,6 @@ const render = (current: readonly Equipment[]): void => {
 
   for (const item of current) {
     const li = document.createElement("li");
-
     const span = document.createElement("span");
 
     const statusText =
@@ -75,7 +74,6 @@ const render = (current: readonly Equipment[]): void => {
         : `${item.borrowedBy ?? "ไม่ทราบชื่อ"} ยืม`;
 
     span.textContent = `${item.name} · ${statusText}`;
-
     li.appendChild(span);
 
     // ปุ่มยืมหรือคืน
@@ -90,7 +88,6 @@ const render = (current: readonly Equipment[]): void => {
     }
 
     actionButton.dataset.id = String(item.id);
-
     li.appendChild(actionButton);
 
     // ปุ่มลบ
@@ -101,7 +98,6 @@ const render = (current: readonly Equipment[]): void => {
     deleteButton.dataset.id = String(item.id);
 
     li.appendChild(deleteButton);
-
     list.appendChild(li);
   }
 };
@@ -142,7 +138,7 @@ list.addEventListener("click", (event) => {
       items = borrowItem(items, id, USER_ID);
 
     } else if (action === "return") {
-      // คืนได้แม้เป็นอุปกรณ์ที่อาจารย์ยืม
+      // คืนอุปกรณ์ได้ทุกคน รวมถึงอุปกรณ์ที่อาจารย์ยืม
       items = returnItem(items, id);
 
     } else if (action === "remove") {
@@ -155,10 +151,11 @@ list.addEventListener("click", (event) => {
     saveItems(items);
     render(items);
 
-    // ล้างข้อความเมื่อดำเนินการสำเร็จ
+    // ล้างข้อความเก่าเมื่อทำรายการสำเร็จ
     showMessage("");
 
   } catch (err) {
+    // แสดงข้อความเมื่อทำรายการไม่สำเร็จ
     showMessage(
       err instanceof Error ? err.message : "เกิดข้อผิดพลาด"
     );
